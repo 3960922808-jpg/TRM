@@ -13,8 +13,28 @@ const store = new Store<AppSettings>({
       ollama: { id: 'ollama', name: 'Ollama (本地)', enabled: false, baseURL: 'http://localhost:11434' }
     },
     defaultModel: null,
-    voiceAssistant: { enabled: false, model: null, provider: null },
-    theme: 'dark-purple'
+    voiceAssistant: {
+      enabled: false,
+      model: null,
+      provider: null,
+      ttsEnabled: true,
+      ttsVoice: null,
+      autoListen: false
+    },
+    agent: {
+      defaultProvider: null,
+      defaultModel: null,
+      maxSteps: 10,
+      requireConfirmation: true,
+      allowedTools: []
+    },
+    codeExecution: {
+      defaultLanguage: 'javascript',
+      timeout: 30000,
+      workingDirectory: ''
+    },
+    theme: 'dark-purple',
+    enabledSkills: []
   }
 })
 
@@ -28,4 +48,25 @@ export function setSettings(settings: AppSettings): void {
 
 export function getProviderConfig(id: ProviderId) {
   return getSettings().providers[id]
+}
+
+// 更新部分设置
+export function updateSettings(partial: Partial<AppSettings>): AppSettings {
+  const cur = store.store
+  const next = { ...cur, ...partial }
+  // 深合并嵌套对象
+  if (partial.voiceAssistant) {
+    next.voiceAssistant = { ...cur.voiceAssistant, ...partial.voiceAssistant }
+  }
+  if (partial.agent) {
+    next.agent = { ...cur.agent, ...partial.agent }
+  }
+  if (partial.codeExecution) {
+    next.codeExecution = { ...cur.codeExecution, ...partial.codeExecution }
+  }
+  if (partial.providers) {
+    next.providers = { ...cur.providers, ...partial.providers }
+  }
+  store.store = next
+  return next
 }

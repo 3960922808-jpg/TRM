@@ -33,8 +33,10 @@ async function api(method, url, body) {
 }
 
 // 需要忽略的目录/文件
-const SKIP_DIRS = new Set(['node_modules', 'out', 'dist', '.git', 'release', '.vite', 'build'])
+const SKIP_DIRS = new Set(['node_modules', 'out', 'dist', '.git', 'release', '.vite', 'build', '.electron-cache'])
 const SKIP_FILES = new Set(['.DS_Store', 'pnpm-lock.yaml'])
+// 单文件最大 800KB（GitHub blob API 限制 100MB，但太大易失败）
+const MAX_FILE_SIZE = 800 * 1024
 
 function walk(dir, base, acc) {
   const entries = fs.readdirSync(dir, { withFileTypes: true })
@@ -45,6 +47,11 @@ function walk(dir, base, acc) {
       walk(full, base, acc)
     } else if (e.isFile()) {
       if (SKIP_FILES.has(e.name)) continue
+      const stat = fs.statSync(full)
+      if (stat.size > MAX_FILE_SIZE) {
+        console.log(`  (skip ${path.relative(base, full)} - ${(stat.size/1024/1024).toFixed(1)}MB)`)
+        continue
+      }
       const rel = path.relative(base, full).replace(/\\/g, '/')
       acc.push(rel)
     }
@@ -104,7 +111,7 @@ async function main() {
 
   // 4. 创建 commit
   const commit = await api('POST', `/repos/${OWNER}/${REPO}/git/commits`, {
-    message: 'Initial commit: TRM AI assistant MVP\n\n- Electron + Vite + React + TypeScript\n- 暗黑+暗紫主题，四板块布局\n- 水球语音助手（Web Speech API）\n- 多云端模型：OpenAI/Claude/DeepSeek/通义/Gemini\n- Ollama 本地模型预留接口\n- 多模型并行调用\n- 图片+文字多模态 I/O',
+    message: 'feat: TRM v1.0.0 - 完整版 AI 助手\n\n- 暗黑紫主题四板块布局\n- 水球语音助手（Web Speech API + TTS）\n- 6 大 AI 提供商：OpenAI/Claude/DeepSeek/通义/Gemini/Ollama\n- 多模型并行调用\n- Agent ReAct 循环 + 12 个内置工具\n- 8 个内置技能 + 关键词推荐\n- 代码执行（JS/TS/Python/Shell/Bat/PS）\n- 图片+文字多模态 I/O\n- 会话本地持久化\n- Windows NSIS 安装包 + portable',
     tree: tree.sha,
     parents: [parentSha]
   })

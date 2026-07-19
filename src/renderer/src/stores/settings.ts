@@ -5,6 +5,7 @@ interface SettingsState {
   settings: AppSettings | null
   loaded: boolean
   load: () => Promise<void>
+  setSettings: (s: AppSettings) => Promise<void>
   updateProvider: (id: ProviderId, partial: Partial<ProviderConfig>) => Promise<void>
   setDefaultModel: (provider: ProviderId, model: string) => Promise<void>
   setVoiceAssistant: (cfg: {
@@ -20,6 +21,10 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   load: async () => {
     const s = await window.trm.getSettings()
     set({ settings: s, loaded: true })
+  },
+  setSettings: async (s) => {
+    await window.trm.setSettings(s)
+    set({ settings: s })
   },
   updateProvider: async (id, partial) => {
     const cur = get().settings

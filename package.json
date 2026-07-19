@@ -1,6 +1,6 @@
 {
   "name": "trm",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "TRM - 本地AI编程助手，类似Codex/Reasonix",
   "main": "./out/main/index.js",
   "author": "TRM",

@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { ChatMessage, MessageImage, ProviderId } from '@shared/types'
+import type { ChatMessage, MessageImage, ProviderId, ToolCall, ToolResult } from '@shared/types'
 
 type MultiResult = Record<string, ChatMessage[]> // key: `${provider}:${model}`
 
@@ -14,6 +14,9 @@ interface ChatState {
   appendUser: (text: string, images?: MessageImage[]) => void
   startStream: (requestId: string) => void
   appendDelta: (delta: string) => void
+  appendImages: (images: MessageImage[]) => void
+  appendToolCall: (call: ToolCall) => void
+  appendToolResult: (result: ToolResult) => void
   finishStream: (error?: string) => void
 
   startMulti: (requestId: string, targets: Array<{ provider: ProviderId; model: string }>) => void
@@ -69,6 +72,43 @@ export const useChatStore = create<ChatState>((set, get) => ({
       const last = msgs[msgs.length - 1]
       if (last && last.role === 'assistant' && last.streaming) {
         msgs[msgs.length - 1] = { ...last, content: last.content + delta }
+      }
+      return { messages: msgs }
+    })
+  },
+
+  appendImages: (images) => {
+    if (!images || images.length === 0) return
+    set((s) => {
+      const msgs = [...s.messages]
+      const last = msgs[msgs.length - 1]
+      if (last && last.role === 'assistant') {
+        const existing = last.images ?? []
+        msgs[msgs.length - 1] = { ...last, images: [...existing, ...images] }
+      }
+      return { messages: msgs }
+    })
+  },
+
+  appendToolCall: (call) => {
+    set((s) => {
+      const msgs = [...s.messages]
+      const last = msgs[msgs.length - 1]
+      if (last && last.role === 'assistant') {
+        const calls = last.toolCalls ?? []
+        msgs[msgs.length - 1] = { ...last, toolCalls: [...calls, call] }
+      }
+      return { messages: msgs }
+    })
+  },
+
+  appendToolResult: (result) => {
+    set((s) => {
+      const msgs = [...s.messages]
+      const last = msgs[msgs.length - 1]
+      if (last && last.role === 'assistant') {
+        const results = last.toolResults ?? []
+        msgs[msgs.length - 1] = { ...last, toolResults: [...results, result] }
       }
       return { messages: msgs }
     })
