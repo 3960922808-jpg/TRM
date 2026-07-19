@@ -1,0 +1,143 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: radial-gradient(
+        ellipse at top left,
+        rgba(91, 58, 150, 0.15) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        ellipse at bottom right,
+        rgba(139, 92, 246, 0.1) 0%,
+        transparent 50%
+      ),
+      #0a0710;
+    color: #e5e0f0;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* 滚动条 */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(91, 58, 150, 0.4);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(139, 92, 246, 0.6);
+  }
+
+  input,
+  textarea {
+    user-select: text;
+  }
+}
+
+@layer components {
+  .trm-panel {
+    @apply bg-trm-bg-surface/70 backdrop-blur-md border border-trm-border rounded-2xl;
+  }
+
+  .trm-btn {
+    @apply px-3 py-1.5 rounded-lg bg-trm-bg-elevated hover:bg-trm-bg-hover text-trm-text-primary text-sm transition-colors border border-trm-border;
+  }
+
+  .trm-btn-primary {
+    @apply px-3 py-1.5 rounded-lg bg-trm-purple-bright hover:bg-trm-purple-glow text-white text-sm transition-colors shadow-lg shadow-trm-purple-bright/30;
+  }
+
+  .trm-input {
+    @apply bg-trm-bg-elevated border border-trm-border rounded-lg px-3 py-2 text-trm-text-primary placeholder-trm-text-muted focus:outline-none focus:border-trm-purple-bright transition-colors;
+  }
+}
+
+/* Markdown 样式 */
+.markdown-body {
+  @apply text-trm-text-primary leading-relaxed;
+}
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3 {
+  @apply font-semibold text-white mt-4 mb-2;
+}
+.markdown-body h1 { @apply text-xl; }
+.markdown-body h2 { @apply text-lg; }
+.markdown-body h3 { @apply text-base; }
+.markdown-body p { @apply my-2; }
+.markdown-body ul { @apply list-disc pl-6 my-2; }
+.markdown-body ol { @apply list-decimal pl-6 my-2; }
+.markdown-body li { @apply my-1; }
+.markdown-body a { @apply text-trm-purple-glow underline; }
+.markdown-body code {
+  @apply bg-trm-bg-deepest text-trm-accent-cyan px-1.5 py-0.5 rounded text-sm font-mono;
+}
+.markdown-body pre {
+  @apply bg-trm-bg-deepest border border-trm-border rounded-lg p-3 my-2 overflow-x-auto;
+}
+.markdown-body pre code {
+  @apply bg-transparent text-trm-text-primary p-0;
+}
+.markdown-body blockquote {
+  @apply border-l-2 border-trm-purple-bright pl-3 text-trm-text-secondary italic my-2;
+}
+.markdown-body table {
+  @apply border-collapse my-2;
+}
+.markdown-body th,
+.markdown-body td {
+  @apply border border-trm-border px-3 py-1.5;
+}
+.markdown-body th {
+  @apply bg-trm-bg-elevated font-semibold;
+}
+.markdown-body img {
+  @apply rounded-lg max-w-full my-2;
+}
+
+/* 水球粒子动画 */
+@keyframes particle-float {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translateY(-12px) scale(1.4);
+    opacity: 0.4;
+  }
+}
+
+/* 旋转 */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 设置 z-index 层级 */
+.z-100 { z-index: 100; }
